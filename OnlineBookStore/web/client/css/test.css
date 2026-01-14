@@ -1,0 +1,6 @@
+body {
+    background-color: #EEEEEE !important; /* 让背景变成灰色 */
+}
+#divmenu {
+    border: 5px solid red !important; /* 菜单栏添加红色边框 */
+}

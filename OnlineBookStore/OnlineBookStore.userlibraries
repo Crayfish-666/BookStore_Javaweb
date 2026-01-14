@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eclipse-userlibraries>
+  <library name="lib">
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/jstl.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mail.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/jsp-api.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/standard.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/servlet-api.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/c3p0-0.9.1.2.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-io-1.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-dbutils-1.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-logging-1.1.1.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-beanutils-1.8.3.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-fileupload-1.2.1.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mchange-commons-java-0.2.3.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mysql-connector-java-5.1.49-bin.jar" />
+  </library>
+  <library name="lib (2)">
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/jstl.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mail.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/jsp-api.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/standard.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/servlet-api.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/c3p0-0.9.1.2.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-io-1.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-dbutils-1.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-logging-1.1.1.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-beanutils-1.8.3.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/commons-fileupload-1.2.1.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mchange-commons-java-0.2.3.4.jar" />
+    <archive path="D:/WORK/Project/JavaEE/20251122/OnlineBookStore/web/WEB-INF/lib/mysql-connector-java-5.1.49-bin.jar" />
+  </library>
+</eclipse-userlibraries>
+

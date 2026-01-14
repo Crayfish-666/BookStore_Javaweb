@@ -1,0 +1,196 @@
+项目文件关系与操作流程说明（OnlineBookStore）
+
+总览
+- 前端展示：JSP 页面（web/client 及 web 路径）
+- 控制层：Servlet（src/controller）
+- 数据访问层：DAO（src/model/dao）
+- 领域模型：Bean（src/model/bean）
+- 基础设施：DataSourceUtils（src/utils），web.xml 路由
+
+通用约定
+- 所有 Servlet 映射见 web/WEB-INF/web.xml
+- 大多数 JSP 页面包含 header.jsp 与 footer.jsp
+- 登录用户保存在 session 属性名 user
+- 购物车的订单项集合保存在 session 属性名 ois
+
+1) 登录流程
+- 页面与入口：web/client/login.jsp 提交到 /LoginServlet
+- 控制器：src/controller/LoginServlet.java → doPost
+  1. 读取表单参数 name、password
+  2. 调用 src/model/dao/UserDao.selectByUsernamePassword(name, password)
+  3. 若成功，向 session 写入 user
+  4. 使用 src/model/dao/CartDao.getCartByUserId(user.getId) 加载购物车到 session 的 ois
+  5. 重定向到 web/client/index.jsp
+  6. 失败则 forward 回 web/client/login.jsp 并附带错误提示
+
+2) 注册流程
+- 页面与入口：web/client/uregister.jsp 提交到 /RegisterServlet
+- 控制器：src/controller/RegisterServlet.java → doPost
+  1. 读取 email、name、password、password2、sex、telephone、introduce
+  2. 调用 src/model/dao/UserDao.selectUser(name) 检查重名
+  3. 若未重名，调用 src/model/service/UserService.register(User) → 内部使用 UserDao.addUser
+  4. 将 user 写入 session，并通过响应头 refresh 跳转到 web/client/login.jsp
+  5. 若重名或异常，forward 回 web/client/uregister.jsp 并附带错误提示
+
+3) 首页与商品列表
+- 页面：web/client/index.jsp
+- 入口到列表：点击“全部商品”或相关入口 → /ListServlet
+- 控制器：src/controller/ProductListServlet.java → doPost
+  1. 读取 keyword 或 textfield
+  2. 有关键字则调用 src/model/dao/ProductDao.searchProducts(keyword)，否则调用 ProductDao.ListProduct()
+  3. 将 products 置于 request 属性
+  4. forward 到 web/client/listProduct.jsp
+
+4) 商品详情
+- 页面入口：web/client/listProduct.jsp 中的商品链接 → /ProductDetailServlet?id=商品ID
+- 控制器：src/controller/ProductDetailServlet.java → doGet
+  1. 读取 id 参数并解析为整型
+  2. 调用 src/model/dao/ProductDao.getProduct(id)
+  3. 若存在，将 product 放入 request 并 forward 到 web/client/productDetail.jsp
+  4. 若不存在或 id 非法，重定向到 /ListServlet
+
+5) 加入购物车
+- 页面入口：web/client/listProduct.jsp 的“加入购物车”动作 → /AddCartServlet
+- 控制器：src/controller/AddCartServlet.java → doPost
+  1. 校验用户是否已登录（session.user）
+  2. 读取参数 pid（商品ID）、num（数量）
+  3. 调用 src/model/dao/ProductDao.getProduct(pid) 验证商品存在
+  4. 调用 src/model/dao/CartDao.addToCart(userId, pid, num) 写入购物车
+  5. 调用 CartDao.getCartByUserId(userId) 重新加载购物车，写入 session ois
+  6. 重定向到 web/client/cart.jsp
+
+6) 修改购物车数量
+- 页面入口：web/client/cart.jsp 的更新动作 → /UpdateCartServlet
+- 控制器：src/controller/UpdateCartServlet.java → doPost
+  1. 校验登录
+  2. 读取 pid、num
+  3. num > 0 调用 src/model/dao/CartDao.updateCartNum(userId, pid, num)
+     否则调用 src/model/dao/CartDao.removeFromCart(userId, pid)
+  4. 重新加载购物车到 session ois
+  5. 重定向到 web/client/cart.jsp
+
+7) 删除购物车项
+- 页面入口：web/client/cart.jsp 的删除动作 → /DeleteCartServlet
+- 控制器：src/controller/DeleteCartServlet.java → doPost
+  1. 校验登录
+  2. 读取 pid
+  3. 调用 src/model/dao/CartDao.removeFromCart(userId, pid)
+  4. 重新加载购物车到 session ois
+  5. 重定向到 web/client/cart.jsp
+
+8) 创建订单
+- 页面入口：web/client/cart.jsp 的“提交订单” → /OrderCreateServlet
+- 控制器：src/controller/OrderCreateServlet.java → doPost
+  1. 校验登录
+  2. 从 session 读取购物车 ois，若为空则通过 src/model/dao/CartDao.getCartByUserId(userId) 加载
+  3. 调用 src/model/dao/OrderDao.createOrder(userId, cartItems) 创建订单（事务）
+  4. 成功后通过 OrderDao.getOrderById(orderId) 与 OrderDao.getOrderItemsByOrderId(orderId) 获取订单与订单项
+  5. 移除 session ois
+  6. 将 order、orderItems 置于 request 并 forward 到 web/client/orderSuccess.jsp
+
+9) 我的订单列表
+- 页面入口：header/index 的“我的订单” → /OrderListServlet
+- 控制器：src/controller/OrderListServlet.java → doPost
+  1. 校验登录
+  2. 调用 src/model/dao/OrderDao.getOrdersByUserId(userId)
+  3. 为每个订单调用 OrderDao.getOrderItemsByOrderId(orderId) 组装 orderItemsMap
+  4. 将 orders、orderItemsMap 写入 request 并 forward 到 web/client/orderList.jsp
+
+10) 订单详情
+- 页面入口：web/client/orderList.jsp 的“查看详情” → /OrderDetailServlet?orderId=xxx
+- 控制器：src/controller/OrderDetailServlet.java → doPost
+  1. 校验登录
+  2. 解析 orderId
+  3. 调用 src/model/dao/OrderDao.getOrderById(orderId)
+  4. 校验订单归属（order.userId == session.user.id）
+  5. 调用 OrderDao.getOrderItemsByOrderId(orderId)
+  6. 将 order、orderItems 写入 request 并 forward 到 web/client/orderDetail.jsp
+
+11) 退出登录
+- 页面入口：web/client/header.jsp 的“退出账户” → /LogoutServlet
+- 控制器：src/controller/LogoutServlet.java → doGet
+  1. 使当前 session 失效
+  2. 重定向到 web/client/index.jsp
+
+12) 帮助中心与关于我们
+- 页面：web/helpcenter.jsp、web/about.jsp
+- 通过 header.jsp 的导航直接打开，无需后端交互
+
+13) 后台管理：用户与订单控制台
+- 菜单入口：web/client/admin/menu.jsp（“订单控制台”）
+- 入口一：/AdminOrderServlet?method=listUsers
+  - 控制器：src/controller/AdminOrderServlet.java → listUsers
+    1. 调用 src/model/dao/OrderDao.getUserOrderStats()
+    2. 将 userStats 写入 request 并 forward 到 web/client/admin/order/user_list.jsp
+- 入口二（查看用户订单）：/AdminOrderServlet?method=listUserOrders&userId=xxx
+  - 控制器：listUserOrders
+    1. 调用 OrderDao.getOrdersByUserId(userId)
+    2. 对每个订单调用 OrderDao.getOrderItemsByOrderId(orderId) 生成 orderItemsMap
+    3. 调用 src/model/dao/UserDao.findUserById(userId) 获取 targetUser
+    4. forward 到 web/client/admin/order/user_orders.jsp
+- 更新订单状态：/AdminOrderServlet?method=updateStatus&orderId=xxx&status=xxx&userId=xxx
+  - 控制器：updateStatus
+    1. 调用 src/model/dao/OrderDao.updateOrderStatus(orderId, status)
+    2. 重定向到 /AdminOrderServlet?method=listUserOrders&userId=xxx
+
+14) 后台管理：商品
+- 列表：/AdminProductServlet?method=list
+  - 控制器：src/controller/AdminProductServlet.java → list
+    1. 调用 src/model/dao/ProductDao.ListProduct()
+    2. forward 到 web/client/admin/productList.jsp
+- 添加：/AdminProductServlet?method=add → forward 到 web/client/admin/productForm.jsp
+- 编辑：/AdminProductServlet?method=edit&id=xxx
+  - 调用 ProductDao.getProduct(id) → forward 到 productForm.jsp
+- 保存：/AdminProductServlet?method=save
+  - 根据请求参数是否含 id 判断调用 ProductDao.updateProduct 或 ProductDao.addProduct
+  - 成功后重定向到 /AdminProductServlet?method=list
+- 删除：/AdminProductServlet?method=delete&id=xxx
+  - 调用 ProductDao.deleteProduct(id) → 重定向至列表
+
+15) JSP 组合关系
+- 绝大多数业务 JSP 包含：
+  - web/client/header.jsp（导航、登录状态、帮助/关于/后台入口）
+  - web/client/footer.jsp（页脚）
+- 图示参见 web/client/diagrams.jsp（系统关系图）
+
+16) 路由与配置
+- web/WEB-INF/web.xml 明确 Servlet 到 URL 的映射：
+  - /LoginServlet, /RegisterServlet, /ListServlet, /ProductDetailServlet
+  - /AddCartServlet, /UpdateCartServlet, /DeleteCartServlet
+  - /OrderCreateServlet, /OrderListServlet, /OrderDetailServlet
+  - /AdminProductServlet, /AdminOrderServlet, /UserListServlet, /UserAddServlet, /UserEditServlet
+  - /LogoutServlet
+- DAO 统一通过 utils/DataSourceUtils 提供数据源与连接
+
+17) 关键 DAO 方法清单（用于上述流程）
+- UserDao
+  - selectByUsernamePassword(name, password)
+  - selectUser(name)
+  - addUser(User)
+  - ListUser()
+  - findUserById(id)
+  - updateUser(User)
+  - deleteUser(id)
+- ProductDao
+  - ListProduct()
+  - searchProducts(keyword)
+  - getProduct(id)
+  - addProduct(Product)
+  - updateProduct(Product)
+  - deleteProduct(id)
+- CartDao
+  - getCartByUserId(userId)
+  - addToCart(userId, productId, num)
+  - updateCartNum(userId, productId, num)
+  - removeFromCart(userId, productId)
+- OrderDao
+  - createOrder(userId, orderItems)
+  - getOrderById(orderId)
+  - getOrderItemsByOrderId(orderId)
+  - getOrdersByUserId(userId)
+  - updateOrderStatus(orderId, status)
+  - getUserOrderStats()
+
+查阅指引
+- 若需定位某一步的源码，优先查看上述路径中的对应类或 JSP
+- 复杂关系可参照 web/client/diagrams.jsp 的可视化图以快速理解页面-控制器-DAO 的连接

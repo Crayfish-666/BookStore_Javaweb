@@ -1,0 +1,11 @@
+<component name="ArtifactManager">
+  <artifact type="exploded-ear" name="OnlineBookStore:ear exploded">
+    <output-path>$PROJECT_DIR$/out/artifacts/OnlineBookStore_ear_exploded</output-path>
+    <root id="root">
+      <element id="javaee-facet-resources" facet="OnlineBookStore/javaeeApplication/javaEEApplication" />
+      <element id="directory" name="web.war">
+        <element id="artifact" artifact-name="OnlineBookStore:war exploded" />
+      </element>
+    </root>
+  </artifact>
+</component>
